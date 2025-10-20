@@ -1,0 +1,111 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+struct Node {
+    string nama;
+    int nilai;
+    Node* left;
+    Node* right;
+    Node(string n, int v) : nama(n), nilai(v), left(nullptr), right(nullptr) {}
+};
+
+Node* insertNode(Node* root, string nama, int nilai) {
+    if (!root) return new Node(nama, nilai);
+    if (nilai < root->nilai)
+        root->left = insertNode(root->left, nama, nilai);
+    else
+        root->right = insertNode(root->right, nama, nilai);
+    return root;
+}
+
+void inorder(Node* root) {
+    if (!root) return;
+    inorder(root->left);
+    cout << root->nama << " - " << root->nilai << endl;
+    inorder(root->right);
+}
+
+Node* searchNode(Node* root, int nilai) {
+    if (!root || root->nilai == nilai) return root;
+    if (nilai < root->nilai)
+        return searchNode(root->left, nilai);
+    else
+        return searchNode(root->right, nilai);
+}
+
+int findMin(Node* root) {
+    while (root->left) root = root->left;
+    return root->nilai;
+}
+
+int findMax(Node* root) {
+    while (root->right) root = root->right;
+    return root->nilai;
+}
+
+void sumAndCount(Node* root, int &sum, int &count) {
+    if (!root) return;
+    sum += root->nilai;
+    count++;
+    sumAndCount(root->left, sum, count);
+    sumAndCount(root->right, sum, count);
+}
+
+int main() {
+    Node* root = nullptr;
+    int pilih, nilai;
+    string nama;
+
+    do {
+        cout << "\n=== SISTEM DATA NILAI SISWA ===\n";
+        cout << "1. Tambah Data Siswa\n";
+        cout << "2. Tampilkan Semua Nilai (Urut Naik)\n";
+        cout << "3. Cari Nilai Siswa\n";
+        cout << "4. Tampilkan Nilai Tertinggi dan Terendah\n";
+        cout << "5. Hitung Rata-Rata Nilai\n";
+        cout << "6. Keluar\n";
+        cout << "Pilih: ";
+        cin >> pilih;
+
+        if (pilih == 1) {
+            cout << "Masukkan nama siswa: ";
+            cin.ignore();
+            getline(cin, nama);
+            cout << "Masukkan nilai siswa: ";
+            cin >> nilai;
+            root = insertNode(root, nama, nilai);
+        } 
+        else if (pilih == 2) {
+            cout << "\nData nilai siswa (urut dari kecil ke besar):\n";
+            inorder(root);
+        } 
+        else if (pilih == 3) {
+            cout << "Masukkan nilai yang ingin dicari: ";
+            cin >> nilai;
+            Node* hasil = searchNode(root, nilai);
+            if (hasil)
+                cout << "Siswa dengan nilai " << nilai << " ditemukan: " << hasil->nama << endl;
+            else
+                cout << "Tidak ditemukan siswa dengan nilai tersebut.\n";
+        } 
+        else if (pilih == 4) {
+            if (root) {
+                cout << "Nilai tertinggi: " << findMax(root) << endl;
+                cout << "Nilai terendah: " << findMin(root) << endl;
+            } else {
+                cout << "Data kosong.\n";
+            }
+        } 
+        else if (pilih == 5) {
+            int sum = 0, count = 0;
+            sumAndCount(root, sum, count);
+            if (count > 0)
+                cout << "Rata-rata nilai siswa: " << (float)sum / count << endl;
+            else
+                cout << "Belum ada data siswa.\n";
+        }
+    } while (pilih != 6);
+
+    return 0;
+}
